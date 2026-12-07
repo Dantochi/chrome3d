@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: "Admin" };
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   await requireAdmin();
   return (
-    <div className={`${container} pb-20 pt-24`}>
+    <div className={`${container} pb-20 pt-32`}>
       <nav className="flex items-center gap-6 border-b border-line pb-4" aria-label="Admin">
-        <p className="label !text-blueprint">Admin</p>
+        <p className="label !text-signal">Admin</p>
         <Link href="/admin" className={textLink}>
           Overview
         </Link>

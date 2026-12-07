@@ -14,7 +14,7 @@ export function Feedback({ state, saved = "Saved" }: { state: FormState; saved?:
     );
   if (state.saved)
     return (
-      <p role="status" className="text-sm text-blueprint">
+      <p role="status" className="text-sm text-signal">
         {saved}
       </p>
     );

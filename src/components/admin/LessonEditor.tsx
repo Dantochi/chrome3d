@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { createLesson, deleteLesson, moveLesson, removeLessonVideo, updateLesson, type FormState } from "@/app/admin/actions";
-import { btnPrimary, btnSmall, btnSmallDanger, check, field, fieldLabel, textarea } from "@/components/ui/styles";
+import { btnPrimary, btnTag, btnTagDanger, check, field, fieldLabel, textarea } from "@/components/ui/styles";
 import { formatDuration } from "@/lib/format";
 import type { Lesson } from "@/lib/types";
 import { Feedback } from "./CourseForm";
@@ -23,18 +23,18 @@ export function LessonEditor({ lesson, index, count }: { lesson: Lesson; index: 
       <div className="flex flex-wrap items-center gap-3">
         <span className="label w-6 tabular-nums">{String(index + 1).padStart(2, "0")}</span>
         <p className="min-w-0 flex-1 truncate text-sm font-medium">{lesson.title}</p>
-        <span className={`label ${lesson.is_free ? "!text-blueprint" : ""}`}>{lesson.is_free ? "Free" : "Paywalled"}</span>
+        <span className={`label ${lesson.is_free ? "!text-signal" : ""}`}>{lesson.is_free ? "Free" : "Paywalled"}</span>
         <span className="label tabular-nums">{lesson.has_video ? formatDuration(lesson.duration_seconds) : "No video"}</span>
         <form action={moveLesson} className="flex gap-1">
           {ids}
-          <button name="direction" value="up" disabled={index === 0} className={btnSmall} aria-label={`Move ${lesson.title} up`}>
+          <button name="direction" value="up" disabled={index === 0} className={btnTag} aria-label={`Move ${lesson.title} up`}>
             ↑
           </button>
-          <button name="direction" value="down" disabled={index === count - 1} className={btnSmall} aria-label={`Move ${lesson.title} down`}>
+          <button name="direction" value="down" disabled={index === count - 1} className={btnTag} aria-label={`Move ${lesson.title} down`}>
             ↓
           </button>
         </form>
-        <button type="button" className={btnSmall} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button type="button" className={btnTag} aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Close" : "Edit"}
         </button>
       </div>
@@ -58,7 +58,7 @@ export function LessonEditor({ lesson, index, count }: { lesson: Lesson; index: 
                 ].map(([value, name, hint]) => (
                   <label
                     key={value}
-                    className="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-panel p-3 text-sm transition-colors has-[:checked]:border-blueprint"
+                    className="flex cursor-pointer items-start gap-3 rounded-card border border-line bg-panel p-3 text-sm transition-colors has-[:checked]:border-signal"
                   >
                     <input
                       type="radio"
@@ -69,7 +69,7 @@ export function LessonEditor({ lesson, index, count }: { lesson: Lesson; index: 
                     />
                     <span>
                       {name}
-                      <span className="mt-0.5 block text-xs text-steel">{hint}</span>
+                      <span className="mt-0.5 block text-xs text-muted">{hint}</span>
                     </span>
                   </label>
                 ))}
@@ -92,7 +92,7 @@ export function LessonEditor({ lesson, index, count }: { lesson: Lesson; index: 
           <div className="flex flex-col gap-4">
             <div>
               <p className={fieldLabel}>Video</p>
-              <p className="mb-3 text-sm text-steel">
+              <p className="mb-3 text-sm text-muted">
                 {lesson.has_video ? `Uploaded · ${formatDuration(lesson.duration_seconds)}` : "No video uploaded yet."}
               </p>
               <VideoUpload courseId={lesson.course_id} lessonId={lesson.id} hasVideo={lesson.has_video} />
@@ -100,7 +100,7 @@ export function LessonEditor({ lesson, index, count }: { lesson: Lesson; index: 
             {lesson.has_video && (
               <form action={removeLessonVideo}>
                 {ids}
-                <button className={btnSmall}>Remove video</button>
+                <button className={btnTag}>Remove video</button>
               </form>
             )}
             <form
@@ -111,7 +111,7 @@ export function LessonEditor({ lesson, index, count }: { lesson: Lesson; index: 
               className="mt-auto"
             >
               {ids}
-              <button className={btnSmallDanger}>Delete lesson</button>
+              <button className={btnTagDanger}>Delete lesson</button>
             </form>
           </div>
         </div>
@@ -152,7 +152,7 @@ export function DeleteCourseForm({ id, title, action }: { id: string; title: str
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button className={btnSmallDanger}>Delete course</button>
+      <button className={btnTagDanger}>Delete course</button>
     </form>
   );
 }

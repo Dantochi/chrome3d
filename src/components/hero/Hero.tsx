@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
-import { btnGhost, btnPrimary, container } from "@/components/ui/styles";
+import { ArrowRight } from "lucide-react";
+import { container, textLink } from "@/components/ui/styles";
 import dynamic from "next/dynamic";
 import { CarPoster, TIMING } from "./CarPoster";
 
@@ -14,30 +15,33 @@ const noop = () => () => {};
 
 const STAGES = ["Blueprint", "Injection", "Finished"];
 
+/**
+ * Atlas-style split headline: the two lines sit on different grid columns and the
+ * statement sits under line two on the right. The nav carries the one primary button.
+ */
 function Copy() {
   return (
-    <div className={`${container} relative z-10 pt-24 sm:pt-28`}>
-      <p className="label fade-up">Additive manufacturing academy</p>
-      <h1
-        className="fade-up mt-5 max-w-5xl font-display text-[clamp(2.5rem,min(8.2vw,12.5svh),7.25rem)] font-medium leading-[0.92] tracking-tighter"
-        style={{ animationDelay: "0.08s" }}
-      >
-        <span className="text-chrome">Learn to build</span>
-        <br />
-        <span className="text-chrome">layer by layer.</span>
-      </h1>
-      <div className="fade-up mt-7 flex max-w-xl flex-col gap-6" style={{ animationDelay: "0.18s" }}>
-        <p className="text-base leading-relaxed text-steel sm:text-lg">
-          Chrome3d teaches the craft of 3D printing, from your first layer to production metal parts. Video courses
-          made by people who print for a living.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/courses" className={btnPrimary}>
-            Browse courses
-          </Link>
-          <Link href="/#reels" className={btnGhost}>
-            Watch our reels
-          </Link>
+    <div className={`${container} relative z-10 pt-28 md:pt-32`}>
+      <div className="relative">
+        <h1 className="type-display-xl fade-up grid grid-cols-12 text-paper">
+          <span className="col-span-12 md:col-span-11 md:col-start-1">Learn to build</span>
+          <span className="col-span-12 md:col-span-10 md:col-start-3 md:whitespace-nowrap">layer by layer.</span>
+        </h1>
+        {/* Under line two, on the right, as Atlas sets its intro. */}
+        <div
+          className="fade-up mt-8 grid grid-cols-12 md:mt-10"
+          style={{ animationDelay: "0.15s" }}
+        >
+          <div className="col-span-12 flex max-w-sm flex-col items-start gap-4 md:col-span-3 md:col-start-10">
+            <p className="label label-square">Additive manufacturing academy</p>
+            <p className="type-body text-muted">
+              Video courses on 3D printing, from your first layer to production metal parts, made by people who print
+              for a living.
+            </p>
+            <Link href="/#reels" className={textLink}>
+              Watch our reels <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
+            </Link>
+          </div>
         </div>
       </div>
     </div>
@@ -53,7 +57,10 @@ export function Hero() {
     () => false,
   );
   const reduced = useReducedMotion() && hydrated;
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end end"],
+  });
   const [stage, setStage] = useState(0);
   const [fill, setFill] = useState(0);
 
@@ -65,7 +72,7 @@ export function Hero() {
 
   if (reduced) {
     return (
-      <section className="bg-grid relative overflow-hidden border-b border-line pb-10">
+      <section className="grid-lines relative overflow-hidden border-b border-line pb-10">
         <Copy />
         <div className="mx-auto mt-10 aspect-[16/10] w-[min(900px,92vw)]" role="img" aria-label="A finished sports car">
           <CarPoster />
@@ -76,8 +83,7 @@ export function Hero() {
 
   return (
     <section ref={ref} className="relative h-[240svh] border-b border-line">
-      <div className="bg-grid sticky top-0 flex h-svh flex-col overflow-hidden">
-        <div className="hero-glow pointer-events-none absolute inset-0" />
+      <div className="grid-lines sticky top-0 flex h-svh flex-col overflow-hidden">
         {/* The 3D car covers the whole hero; its camera frames it beside or under the copy. */}
         <div
           className="absolute inset-0"
@@ -89,17 +95,26 @@ export function Hero() {
         <Copy />
         <div className="flex-1" />
         <div className={`${container} relative z-10 flex items-center justify-between gap-6 pb-6 pt-2`}>
-          <ol className="flex gap-5 sm:gap-8">
-            {STAGES.map((name, i) => (
-              <li
-                key={name}
-                className={`label flex items-center gap-2 transition-colors duration-500 ${i === stage ? "!text-chrome" : ""}`}
-              >
-                <span className={`h-1 w-1 rounded-full transition-colors duration-500 ${i === stage ? "bg-blueprint" : "bg-line"}`} />
-                <span className="hidden sm:inline">0{i + 1}</span> {name}
-              </li>
-            ))}
-          </ol>
+          {/* Atlas step counter: "02" with a dot per stage. */}
+          <div className="flex items-center gap-4">
+            <p className="type-title tabular-nums" aria-hidden>
+              0{stage + 1}
+            </p>
+            <ol className="flex gap-4 sm:gap-6">
+              {STAGES.map((name, i) => (
+                <li
+                  key={name}
+                  aria-current={i === stage ? "step" : undefined}
+                  className={`label flex items-center gap-2 transition-colors duration-500 ${i === stage ? "!text-paper" : ""}`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full border transition-colors duration-500 ${i === stage ? "border-signal bg-signal" : "border-muted"}`}
+                  />
+                  {name}
+                </li>
+              ))}
+            </ol>
+          </div>
           <p className="label hidden tabular-nums sm:block" aria-hidden>
             Fill {String(fill).padStart(3, "0")}%
           </p>

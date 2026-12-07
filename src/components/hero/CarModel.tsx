@@ -10,7 +10,8 @@ import { CarPoster, MODEL_URL, TIMING } from "./CarPoster";
 import { applyMoldFill, createMoldLineMaterial, createMoldUniforms, type MoldUniforms } from "./moldFillMaterial";
 
 const LENGTH = 4; // car length in scene units
-const BLUEPRINT = "#5cc8ff";
+// Atlas-style line art: warm white lines on near-black.
+const BLUEPRINT = "#eee8e8";
 
 const ramp = (p: number, [a, b]: readonly [number, number]) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -110,7 +111,7 @@ function Car({ progress, u }: { progress: MotionValue<number>; u: MoldUniforms }
     labels.current.forEach((el) => el && (el.style.opacity = labelAlpha));
   });
 
-  const label = "label whitespace-nowrap !text-[10px] !text-blueprint transition-none";
+  const label = "label whitespace-nowrap !text-[10px] !text-paper transition-none";
   return (
     <group>
       <primitive object={root} />
@@ -153,7 +154,7 @@ function Rig({ progress }: { progress: MotionValue<number> }) {
     const { width: w, height: h } = size;
     const wide = w / h > 1.15;
     // Where the car sits (fractions of the canvas) and how much of it it may take.
-    const [cx, cy, fracW, fracH] = wide ? [0.67, 0.64, 0.56, 0.5] : [0.5, 0.79, 0.96, 0.3];
+    const [cx, cy, fracW, fracH] = wide ? [0.46, 0.74, 0.56, 0.36] : [0.5, 0.8, 0.96, 0.28];
     const tanV = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     const tanH = tanV * (w / h);
     const dist = Math.max(2.3 / (tanH * fracW), 1.05 / (tanV * fracH));
@@ -185,7 +186,7 @@ function Lights({ progress }: { progress: MotionValue<number> }) {
         <Lightformer form="rect" intensity={3} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[10, 4, 1]} />
         <Lightformer form="rect" intensity={1.6} position={[-5, 1.5, 0]} rotation-y={Math.PI / 2} scale={[8, 1.5, 1]} />
         <Lightformer form="rect" intensity={1.6} position={[5, 1.5, 0]} rotation-y={-Math.PI / 2} scale={[8, 1.5, 1]} />
-        <Lightformer form="rect" intensity={0.8} color={BLUEPRINT} position={[0, 1, -6]} scale={[10, 2, 1]} />
+        <Lightformer form="rect" intensity={0.8} color="#ffd9c2" position={[0, 1, -6]} scale={[10, 2, 1]} />
       </Environment>
     </>
   );

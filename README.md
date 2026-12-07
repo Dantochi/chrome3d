@@ -60,4 +60,6 @@ The footer outlines come from [Material Design Icons](https://pictogrammers.com/
 
 ## Design references
 
+The visual system (type scale, colour tokens, grid, components) is documented in [`docs/DESIGN.md`](docs/DESIGN.md).
+
 `.mcp.json` registers the [Awwwards MCP](https://github.com/INSANE0777/Awwwards-mcp) so design research tools are available when working on this repo with an MCP-capable agent.

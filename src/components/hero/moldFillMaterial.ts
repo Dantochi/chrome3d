@@ -155,7 +155,7 @@ export function createMoldLineMaterial(u: MoldUniforms, color: string) {
         float filled = smoothstep(-0.01, 0.03, depth);
         float front = 1.0 - smoothstep(0.0, 0.06, abs(depth));
         vec3 col = mix(uColor, ${HOT}, front * (1.0 - uCool));
-        float a = shown * uLineAlpha * mix(0.85, 0.12, filled);
+        float a = shown * uLineAlpha * mix(0.5, 0.08, filled);
         gl_FragColor = vec4(col * a, a);
       }`,
   });

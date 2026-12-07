@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { btnGhost, btnPrimary, container, panel } from "@/components/ui/styles";
+import { btnSecondary, btnPrimary, container, panel } from "@/components/ui/styles";
 import { getCourseBySlug, getEnrolledCourseIds } from "@/lib/data/courses";
 
 export const metadata: Metadata = { title: "Payment received" };
@@ -11,13 +11,12 @@ export default async function CheckoutSuccess({ searchParams }: PageProps<"/chec
   const ready = course ? (await getEnrolledCourseIds()).has(course.id) : false;
 
   return (
-    <div className={`${container} bg-grid flex min-h-svh items-center justify-center pb-16 pt-28`}>
+    <div className={`${container} grid-lines flex min-h-svh items-center justify-center pb-16 pt-28`}>
       <div className={`${panel} w-full max-w-md p-7 sm:p-9`}>
-        <p className="label !text-blueprint">Payment received</p>
-        <h1 className="mt-3 font-display text-3xl font-medium tracking-tight">
-          {course ? `You're in: ${course.title}` : "Thank you"}
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-steel">
+        <p className="label label-square !text-signal">Payment received</p>
+        <h1 className="type-display mt-6">You&rsquo;re in</h1>
+        {course && <p className="type-title mt-4">{course.title}</p>}
+        <p className="mt-3 text-sm leading-relaxed text-muted">
           {ready
             ? "Your course is unlocked and ready to watch."
             : "We are unlocking your course. This usually takes a few seconds; refresh if lessons still show as locked."}
@@ -28,7 +27,7 @@ export default async function CheckoutSuccess({ searchParams }: PageProps<"/chec
               Start watching
             </Link>
           )}
-          <Link href="/dashboard" className={btnGhost}>
+          <Link href="/dashboard" className={btnSecondary}>
             My courses
           </Link>
         </div>

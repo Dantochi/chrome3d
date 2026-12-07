@@ -48,7 +48,7 @@ export function LoginForm({ next }: { next: string }) {
         </p>
       )}
       {state.notice && (
-        <p role="status" className="text-sm text-blueprint">
+        <p role="status" className="text-sm text-signal">
           {state.notice}
         </p>
       )}

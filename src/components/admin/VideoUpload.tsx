@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import * as tus from "tus-js-client";
 import { setLessonVideo } from "@/app/admin/actions";
-import { btnSmall } from "@/components/ui/styles";
+import { btnTag } from "@/components/ui/styles";
 import { SUPABASE_KEY, SUPABASE_URL, VIDEO_BUCKET } from "@/lib/env";
 import { createClient } from "@/lib/supabase/client";
 import { videoPath } from "@/lib/video";
@@ -91,15 +91,15 @@ export function VideoUpload({ courseId, lessonId, hasVideo }: { courseId: string
       {state.phase === "uploading" ? (
         <div className="flex items-center gap-3">
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={state.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
-            <div className="h-full bg-blueprint transition-[width]" style={{ width: `${state.pct}%` }} />
+            <div className="h-full bg-signal transition-[width]" style={{ width: `${state.pct}%` }} />
           </div>
           <span className="label w-9 text-right tabular-nums">{state.pct}%</span>
-          <button type="button" className={btnSmall} onClick={togglePause}>
+          <button type="button" className={btnTag} onClick={togglePause}>
             {state.paused ? "Resume" : "Pause"}
           </button>
         </div>
       ) : (
-        <button type="button" className={btnSmall} disabled={state.phase === "saving"} onClick={() => input.current?.click()}>
+        <button type="button" className={btnTag} disabled={state.phase === "saving"} onClick={() => input.current?.click()}>
           {state.phase === "saving" ? "Finishing…" : hasVideo ? "Replace video" : "Upload video"}
         </button>
       )}

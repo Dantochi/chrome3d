@@ -261,11 +261,11 @@ export function TetrisForge() {
     const css = getComputedStyle(document.documentElement);
     const v = (name: string) => css.getPropertyValue(name).trim();
     const colors: Colors = {
-      line: v("--steel"),
-      fill: "rgb(141 148 160 / 0.07)",
-      accent: v("--blueprint"),
-      accentFill: "rgb(92 200 255 / 0.14)",
-      outline: v("--chrome"),
+      line: v("--muted"),
+      fill: "rgb(154 149 145 / 0.07)",
+      accent: v("--signal"),
+      accentFill: "rgb(255 106 26 / 0.14)",
+      outline: v("--paper"),
     };
 
     const prepared = SHAPES.map(prepare);

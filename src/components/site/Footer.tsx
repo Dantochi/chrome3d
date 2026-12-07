@@ -1,75 +1,86 @@
 import Link from "next/link";
 import { TetrisForge } from "@/components/footer/TetrisForge";
-import { container, textLink } from "@/components/ui/styles";
+import { container } from "@/components/ui/styles";
 import { INSTAGRAM_HANDLE } from "@/lib/env";
-import { Logo } from "./Logo";
+import { SplitRow } from "./SplitRow";
 
-const link = textLink;
+type Item = [label: string, href: string, external?: boolean];
 
+const COLUMNS: [string, Item[]][] = [
+  [
+    "Learn",
+    [
+      ["Home", "/"],
+      ["All courses", "/courses"],
+      ["My courses", "/dashboard"],
+      ["Sign in", "/login"],
+    ],
+  ],
+  [
+    "Follow",
+    [
+      ["Instagram", `https://www.instagram.com/${INSTAGRAM_HANDLE}/`, true],
+      ["Latest reels", "/#reels"],
+    ],
+  ],
+  [
+    "Credits",
+    [
+      ["Hero car: Nieve5677", "https://sketchfab.com/3d-models/ferrari-j50-e7535f57a6704745b0e37725953919d4", true],
+      ["Licence: CC BY 4.0 (modified)", "https://creativecommons.org/licenses/by/4.0/", true],
+    ],
+  ],
+];
+
+const item = "label !text-paper/80 transition-colors hover:!text-paper";
+
+/** T1 Energy footer: numbered mono link columns and a full-width wordmark, under the tetris builder. */
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-ink">
-      <div className={`${container} pt-16`}>
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <h2 className="max-w-xl font-display text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
-            Anything can be built, <span className="text-steel">one piece at a time.</span>
+    <footer className="border-t border-line bg-[#0e0e0d]">
+      <div className="pt-16 md:pt-24">
+        <SplitRow label="Builder">
+          <h2 className="type-statement">
+            Anything can be built, <span className="text-muted">one piece at a time.</span>
           </h2>
-          <p className="label">Blocks → object → outline</p>
+        </SplitRow>
+        <div className={container}>
+          <TetrisForge />
         </div>
-        <TetrisForge />
-        <div className="grid gap-10 border-t border-line py-12 sm:grid-cols-[2fr_1fr_1fr]">
-          <div>
-            <Logo />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-steel">
-              Additive manufacturing, taught by people who print for a living.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3">
-            <p className="label">Learn</p>
-            <Link href="/courses" className={link}>
-              All courses
-            </Link>
-            <Link href="/dashboard" className={link}>
-              My courses
-            </Link>
-            <Link href="/login" className={link}>
-              Sign in
-            </Link>
-          </div>
-          <div className="flex flex-col gap-3">
-            <p className="label">Follow</p>
-            <a href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`} target="_blank" rel="noreferrer" className={link}>
-              Instagram
-            </a>
-            <Link href="/#reels" className={link}>
-              Latest reels
-            </Link>
-          </div>
-        </div>
-        <div className="flex flex-col gap-2 border-t border-line py-6 sm:flex-row sm:justify-between">
-          <p className="label">© {new Date().getFullYear()} Chrome3d</p>
-          <p className="label">
-            Hero car model:{" "}
-            <a
-              href="https://sketchfab.com/3d-models/ferrari-j50-e7535f57a6704745b0e37725953919d4"
-              target="_blank"
-              rel="noreferrer"
-              className="underline decoration-line underline-offset-4 hover:text-chrome"
-            >
-              Nieve5677
-            </a>{" "}
-            ·{" "}
-            <a
-              href="https://creativecommons.org/licenses/by/4.0/"
-              target="_blank"
-              rel="noreferrer"
-              className="underline decoration-line underline-offset-4 hover:text-chrome"
-            >
-              CC BY 4.0
-            </a>{" "}
-            · modified
-          </p>
-        </div>
+      </div>
+      <div className={`${container} grid grid-cols-2 gap-x-4 gap-y-10 border-t border-line pt-12 md:grid-cols-12`}>
+        {COLUMNS.map(([title, items], c) => (
+          <nav key={title} aria-label={title} className="md:col-span-3">
+            <ul className="flex flex-col gap-2">
+              {items.map(([label, href, external], i) => (
+                <li key={label} className="flex gap-4">
+                  <span className="label w-6 shrink-0 tabular-nums" aria-hidden>
+                    {c + 1}.{i + 1}
+                  </span>
+                  {external ? (
+                    <a href={href} target="_blank" rel="noreferrer" className={item}>
+                      {label} ↗
+                    </a>
+                  ) : (
+                    <Link href={href} className={item}>
+                      {label}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+        <p className="label col-span-2 md:col-span-3">
+          © {new Date().getFullYear()} Chrome3d. All rights reserved.
+          <br />
+          Not affiliated with Ferrari.
+        </p>
+      </div>
+      <div className={`${container} overflow-hidden pb-6 pt-16`} aria-hidden>
+        <p className="whitespace-nowrap text-[17.2vw] font-medium uppercase leading-[0.8] tracking-[-0.04em] text-paper min-[1440px]:text-[15.5rem]">
+          Chrome3d
+        </p>
       </div>
     </footer>
   );
