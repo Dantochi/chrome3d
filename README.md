@@ -43,14 +43,18 @@ Supabase's free plan limits each file to 50 MB; larger videos need the Pro plan.
 
 ## Animations
 
-- **Hero engine** (`src/components/hero/`): one turbofan engine drawn three ways. The blueprint draws itself on load; scrolling prints the core (fan, compressor, combustor, turbines, shaft) layer by layer, then wipes in the finished chrome nacelle.
+- **Hero car** (`src/components/hero/`): a real 3D car model rendered with three.js. Its edges draw in as a blueprint; scrolling injects glowing molten material through a gate so it fills the outline like a liquid in a mould (rippling surface, hot flow front), cools to grey polymer, then turns into the finished paint, chrome and glass. The fill shader is in `moldFillMaterial.ts`.
 - **Footer builder** (`src/components/footer/TetrisForge.tsx`): tetris pieces assemble ten real objects (wrench, gear, cordless drill, sneaker, drone, 3D printer, robot arm, propeller, helmet, car). Each blocky build relaxes into the object's smooth outline, then turns to an isometric view and gains depth.
 
 To change the footer objects, edit the vector outlines in `src/lib/tetris/outlines.ts` and run `npm run shapes`. That rasterises each outline to blocks, tiles the blocks exactly with tetris pieces and works out the visible isometric lines; `npm test` checks every tiling.
 
+To swap the hero model, put the original `.glb` in `models-src/` (not committed) and run `npm run model -- models-src/your-model.glb`. That removes trademark parts (badges, plates), simplifies the mesh and compresses it to `public/models/car.glb`. Regenerate `public/models/car-poster.webp` afterwards; it is shown for reduced motion and when WebGL is unavailable.
+
 Both animations respect the reduced-motion system setting.
 
 ### Credits
+
+The hero car is ["Ferrari J50"](https://sketchfab.com/3d-models/ferrari-j50-e7535f57a6704745b0e37725953919d4) by [Nieve5677](https://sketchfab.com/niev), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It was modified: simplified and compressed, with badges and number plate removed. Chrome3d is not affiliated with Ferrari.
 
 The footer outlines come from [Material Design Icons](https://pictogrammers.com/library/mdi/) and, for the drill, [Material Symbols](https://fonts.google.com/icons), both under the Apache License 2.0.
 

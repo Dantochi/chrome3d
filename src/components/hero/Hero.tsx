@@ -1,13 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { btnGhost, btnPrimary, container } from "@/components/ui/styles";
-import { EngineBuild, EngineStatic } from "./EngineBuild";
+import dynamic from "next/dynamic";
+import { CarPoster, TIMING } from "./CarPoster";
 
-const STAGES = ["Blueprint", "Core", "Finished"];
-const LAYERS = 310;
+// WebGL scene: client only, loaded after the page paints.
+const CarModel = dynamic(() => import("./CarModel"), { ssr: false });
+
+const noop = () => () => {};
+
+const STAGES = ["Blueprint", "Injection", "Finished"];
 
 function Copy() {
   return (
@@ -41,22 +46,29 @@ function Copy() {
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
+  // The server can't know the motion setting, so the first client render matches it and switches after hydration.
+  const hydrated = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
+  const reduced = useReducedMotion() && hydrated;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const [stage, setStage] = useState(0);
-  const [layerNo, setLayerNo] = useState(0);
+  const [fill, setFill] = useState(0);
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
-    setStage(p < 0.06 ? 0 : p < 0.56 ? 1 : 2);
-    setLayerNo(Math.round(Math.min(1, Math.max(0, (p - 0.06) / 0.44)) * LAYERS));
+    const [a, b] = TIMING.fill;
+    setStage(p < a ? 0 : p < TIMING.finish[0] ? 1 : 2);
+    setFill(Math.round(Math.min(1, Math.max(0, (p - a) / (b - a))) * 100));
   });
 
   if (reduced) {
     return (
       <section className="bg-grid relative overflow-hidden border-b border-line pb-10">
         <Copy />
-        <div className="mx-auto mt-10 w-[min(1100px,96vw)]">
-          <EngineStatic />
+        <div className="mx-auto mt-10 aspect-[16/10] w-[min(900px,92vw)]" role="img" aria-label="A finished sports car">
+          <CarPoster />
         </div>
       </section>
     );
@@ -66,13 +78,16 @@ export function Hero() {
     <section ref={ref} className="relative h-[240svh] border-b border-line">
       <div className="bg-grid sticky top-0 flex h-svh flex-col overflow-hidden">
         <div className="hero-glow pointer-events-none absolute inset-0" />
-        <Copy />
-        {/* The engine takes whatever height is left and never spills past it. */}
-        <div className="relative mx-auto mt-4 flex min-h-0 w-[min(1100px,96vw)] flex-1 items-end justify-center [container-type:size]">
-          <div className="opacity-90" style={{ width: "min(100cqw, calc(100cqh * 8 / 3))" }}>
-            <EngineBuild progress={scrollYProgress} />
-          </div>
+        {/* The 3D car covers the whole hero; its camera frames it beside or under the copy. */}
+        <div
+          className="absolute inset-0"
+          role="img"
+          aria-label="A sports car drawn as blueprint lines, filled with molten material like an injection mould, then finished in paint and chrome"
+        >
+          <CarModel progress={scrollYProgress} />
         </div>
+        <Copy />
+        <div className="flex-1" />
         <div className={`${container} relative z-10 flex items-center justify-between gap-6 pb-6 pt-2`}>
           <ol className="flex gap-5 sm:gap-8">
             {STAGES.map((name, i) => (
@@ -86,7 +101,7 @@ export function Hero() {
             ))}
           </ol>
           <p className="label hidden tabular-nums sm:block" aria-hidden>
-            Layer {String(layerNo).padStart(4, "0")} / {String(LAYERS).padStart(4, "0")}
+            Fill {String(fill).padStart(3, "0")}%
           </p>
         </div>
       </div>

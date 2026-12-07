@@ -46,7 +46,30 @@ export function Footer() {
             </Link>
           </div>
         </div>
-        <p className="label border-t border-line py-6">© {new Date().getFullYear()} Chrome3d</p>
+        <div className="flex flex-col gap-2 border-t border-line py-6 sm:flex-row sm:justify-between">
+          <p className="label">© {new Date().getFullYear()} Chrome3d</p>
+          <p className="label">
+            Hero car model:{" "}
+            <a
+              href="https://sketchfab.com/3d-models/ferrari-j50-e7535f57a6704745b0e37725953919d4"
+              target="_blank"
+              rel="noreferrer"
+              className="underline decoration-line underline-offset-4 hover:text-chrome"
+            >
+              Nieve5677
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline decoration-line underline-offset-4 hover:text-chrome"
+            >
+              CC BY 4.0
+            </a>{" "}
+            · modified
+          </p>
+        </div>
       </div>
     </footer>
   );
