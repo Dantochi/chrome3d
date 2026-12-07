@@ -4,7 +4,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Html, Lightformer, useGLTF, useProgress } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, useGLTF, useProgress } from "@react-three/drei";
 import type { MotionValue } from "motion/react";
 import { CarPoster, MODEL_URL, TIMING } from "./CarPoster";
 import { applyMoldFill, createMoldLineMaterial, createMoldUniforms, type MoldUniforms } from "./moldFillMaterial";
@@ -34,11 +34,16 @@ function tuneFinish(m: THREE.MeshStandardMaterial) {
   m.envMapIntensity = 1.2;
 }
 
-function Car({ progress, u }: { progress: MotionValue<number>; u: MoldUniforms }) {
+type Labels = React.RefObject<(HTMLDivElement | null)[]>;
+
+/** Gate tip in the nozzle's local space, and a scratch vector for projecting labels. */
+const GATE_ANCHOR = new THREE.Vector3(0.14, 0.2, 0);
+const scratch = new THREE.Vector3();
+
+function Car({ progress, u, labels }: { progress: MotionValue<number>; u: MoldUniforms; labels: Labels }) {
   const { scene } = useGLTF(MODEL_URL, false, true);
   const stream = useRef<THREE.Mesh>(null);
   const nozzle = useRef<THREE.Group>(null);
-  const labels = useRef<HTMLDivElement[]>([]);
 
   const { root, lines, height } = useMemo(() => {
     const root = scene.clone(true);
@@ -107,11 +112,25 @@ function Car({ progress, u }: { progress: MotionValue<number>; u: MoldUniforms }
       nozzle.current.visible = show > 0.01;
       nozzle.current.position.y = top + (1 - show) * 0.6;
     }
-    const labelAlpha = String(1 - smooth(ramp(p, [0.5, 0.62])));
-    labels.current.forEach((el) => el && (el.style.opacity = labelAlpha));
+    // Plain DOM labels over the canvas, pinned to points on the scene each frame.
+    const labelAlpha = 1 - smooth(ramp(p, [0.5, 0.62]));
+    const { camera, size } = state;
+    const anchors = [
+      nozzle.current ? nozzle.current.localToWorld(scratch.copy(GATE_ANCHOR)) : null,
+      scratch.clone().set(0, height * 1.08, -LENGTH * 0.44),
+    ];
+    labels.current.forEach((el, i) => {
+      const at = anchors[i];
+      if (!el) return;
+      if (!at) return void (el.style.opacity = "0");
+      at.project(camera);
+      const x = ((at.x + 1) / 2) * size.width;
+      const y = ((1 - at.y) / 2) * size.height;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      el.style.opacity = String(at.z < 1 ? labelAlpha : 0);
+    });
   });
 
-  const label = "label whitespace-nowrap !text-[10px] !text-paper transition-none";
   return (
     <group>
       <primitive object={root} />
@@ -121,21 +140,11 @@ function Car({ progress, u }: { progress: MotionValue<number>; u: MoldUniforms }
           <cylinderGeometry args={[0.06, 0.03, 0.36, 24]} />
           <meshStandardMaterial color="#9aa1ab" metalness={1} roughness={0.25} />
         </mesh>
-        <Html position={[0.14, 0.2, 0]} zIndexRange={[0, 0]}>
-          <div ref={(el) => void (el && (labels.current[0] = el))} className={label}>
-            Gate · 240 °C
-          </div>
-        </Html>
       </group>
       <mesh ref={stream}>
         <cylinderGeometry args={[0.014, 0.018, 1, 12]} />
         <meshBasicMaterial color="#ffb36b" toneMapped={false} />
       </mesh>
-      <Html position={[0, height * 1.08, -LENGTH * 0.44]} zIndexRange={[0, 0]}>
-        <div ref={(el) => void (el && (labels.current[1] = el))} className={label}>
-          Cavity 01
-        </div>
-      </Html>
     </group>
   );
 }
@@ -198,7 +207,9 @@ function Shadow({ progress }: { progress: MotionValue<number> }) {
     const next = Math.round(ramp(progress.get(), TIMING.fill) * 10) / 10;
     if (next !== opacity) setOpacity(next);
   });
-  return <ContactShadows position={[0, 0, 0]} opacity={0.55 * opacity} scale={6} blur={2.4} far={1.2} resolution={512} />;
+  return (
+    <ContactShadows position={[0, 0, 0]} opacity={0.55 * opacity} scale={6} blur={2.4} far={1.2} resolution={512} />
+  );
 }
 
 function LoadingLabel() {
@@ -213,6 +224,7 @@ function LoadingLabel() {
 
 export default function CarModel({ progress }: { progress: MotionValue<number> }) {
   const u = useMemo(() => createMoldUniforms(), []);
+  const labels = useRef<(HTMLDivElement | null)[]>([]);
   const wrap = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
 
@@ -236,10 +248,22 @@ export default function CarModel({ progress }: { progress: MotionValue<number> }
         <Rig progress={progress} />
         <Lights progress={progress} />
         <Suspense fallback={null}>
-          <Car progress={progress} u={u} />
+          <Car progress={progress} u={u} labels={labels} />
           <Shadow progress={progress} />
         </Suspense>
       </Canvas>
+      {["Gate · 240 °C", "Cavity 01"].map((text, i) => (
+        <div
+          key={text}
+          ref={(el) => {
+            labels.current[i] = el;
+          }}
+          aria-hidden
+          className="label pointer-events-none absolute left-0 top-0 whitespace-nowrap !text-[10px] !text-paper opacity-0"
+        >
+          {text}
+        </div>
+      ))}
       <LoadingLabel />
     </div>
   );
