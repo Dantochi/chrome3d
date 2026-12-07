@@ -3,6 +3,7 @@ import { Menu } from "lucide-react";
 import { signOut } from "@/app/login/actions";
 import { btnPrimary, btnTag, container } from "@/components/ui/styles";
 import { getProfile } from "@/lib/auth";
+import { isDemoAdmin } from "@/lib/env";
 import { Logo } from "./Logo";
 
 /** Atlas layout: logo with boxed tags beneath it, one cream action top right. */
@@ -12,7 +13,7 @@ export async function Nav() {
     ["/courses", "Courses"],
     ["/#reels", "Reels"],
     ...(profile ? ([["/dashboard", "My courses"]] as [string, string][]) : []),
-    ...(profile?.role === "admin" ? ([["/admin", "Admin"]] as [string, string][]) : []),
+    ...(profile?.role === "admin" || isDemoAdmin ? ([["/admin", "Admin"]] as [string, string][]) : []),
   ];
   const account = profile ? (
     <form action={signOut}>

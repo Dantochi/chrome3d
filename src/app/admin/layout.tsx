@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { container, textLink } from "@/components/ui/styles";
+import { container, panel, textLink } from "@/components/ui/styles";
+import { isDemoAdmin } from "@/lib/env";
 import { requireAdmin } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Admin" };
@@ -18,6 +19,14 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           Courses
         </Link>
       </nav>
+      {isDemoAdmin && (
+        <div className={`${panel} mt-6 flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:gap-6`}>
+          <p className="label label-square !text-signal">Demo preview</p>
+          <p className="text-sm text-muted">
+            Sample courses, nothing is saved. Connect Supabase to manage real courses.
+          </p>
+        </div>
+      )}
       {children}
     </div>
   );

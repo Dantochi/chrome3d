@@ -22,7 +22,7 @@ export function LessonEditor({ lesson, index, count }: { lesson: Lesson; index: 
     <li className="p-5">
       <div className="flex flex-wrap items-center gap-3">
         <span className="label w-6 tabular-nums">{String(index + 1).padStart(2, "0")}</span>
-        <p className="min-w-0 flex-1 truncate text-sm font-medium">{lesson.title}</p>
+        <p className="min-w-0 flex-1 basis-[calc(100%-2.25rem)] truncate text-sm font-medium sm:basis-0">{lesson.title}</p>
         <span className={`label ${lesson.is_free ? "!text-signal" : ""}`}>{lesson.is_free ? "Free" : "Paywalled"}</span>
         <span className="label tabular-nums">{lesson.has_video ? formatDuration(lesson.duration_seconds) : "No video"}</span>
         <form action={moveLesson} className="flex gap-1">

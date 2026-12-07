@@ -20,6 +20,8 @@ npm run dev
 
 With no environment variables the site runs in **demo mode** on the sample catalogue in `src/content/courses.ts`: every page renders, but accounts, purchases, uploads and video playback are off.
 
+Under `npm run dev`, demo mode also opens `/admin` as a read-only preview on the sample courses, so you can see the admin screens. Nothing is saved, and a production build never does this.
+
 ## Connect the services
 
 | Service | Variables | What it switches on |

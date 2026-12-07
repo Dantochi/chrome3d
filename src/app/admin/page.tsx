@@ -2,18 +2,21 @@ import Link from "next/link";
 import { btnPrimary, panel } from "@/components/ui/styles";
 import { requireAdmin } from "@/lib/auth";
 import { getCourses } from "@/lib/data/courses";
+import { hasSupabase } from "@/lib/env";
 import { formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminOverview() {
   await requireAdmin();
-  const supabase = await createClient();
   const [courses, { data: enrollments }] = await Promise.all([
     getCourses(true),
-    supabase
-      .from("enrollments")
-      .select("id, amount_cents, created_at, course_id, profiles:user_id (email)")
-      .order("created_at", { ascending: false }),
+    // Demo preview has no database, so no enrolments.
+    hasSupabase
+      ? (await createClient())
+          .from("enrollments")
+          .select("id, amount_cents, created_at, course_id, profiles:user_id (email)")
+          .order("created_at", { ascending: false })
+      : { data: [] },
   ]);
   const rows = (enrollments ?? []) as unknown as {
     id: string;
@@ -25,7 +28,10 @@ export default async function AdminOverview() {
   const revenue = rows.reduce((sum, r) => sum + r.amount_cents, 0);
   const lessons = courses.reduce((sum, c) => sum + c.lessons.length, 0);
   const stats: [string, string][] = [
-    ["Courses", `${courses.filter((c) => c.published).length} live · ${courses.filter((c) => !c.published).length} draft`],
+    [
+      "Courses",
+      `${courses.filter((c) => c.published).length} live · ${courses.filter((c) => !c.published).length} draft`,
+    ],
     ["Lessons", String(lessons)],
     ["Enrolments", String(rows.length)],
     ["Revenue", revenue ? formatPrice(revenue) : "$0"],

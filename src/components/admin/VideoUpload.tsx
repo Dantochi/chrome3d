@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import * as tus from "tus-js-client";
 import { setLessonVideo } from "@/app/admin/actions";
 import { btnTag } from "@/components/ui/styles";
-import { SUPABASE_KEY, SUPABASE_URL, VIDEO_BUCKET } from "@/lib/env";
+import { SUPABASE_KEY, SUPABASE_URL, VIDEO_BUCKET, hasSupabase } from "@/lib/env";
 import { createClient } from "@/lib/supabase/client";
 import { videoPath } from "@/lib/video";
 
@@ -21,16 +21,28 @@ function readDuration(file: File) {
   });
 }
 
-type State = { phase: "idle" } | { phase: "uploading"; pct: number; paused: boolean } | { phase: "saving" } | { phase: "error"; message: string };
+type State =
+  | { phase: "idle" }
+  | { phase: "uploading"; pct: number; paused: boolean }
+  | { phase: "saving" }
+  | { phase: "error"; message: string };
 
 /** Resumable upload from the browser straight to private storage, with pause and resume. */
-export function VideoUpload({ courseId, lessonId, hasVideo }: { courseId: string; lessonId: string; hasVideo: boolean }) {
+type Props = { courseId: string; lessonId: string; hasVideo: boolean };
+
+export function VideoUpload(props: Props) {
+  if (!hasSupabase) return <p className="text-sm text-muted">Uploads need Supabase. Demo preview only.</p>;
+  return <Uploader {...props} />;
+}
+
+function Uploader({ courseId, lessonId, hasVideo }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const upload = useRef<tus.Upload | null>(null);
   const [state, setState] = useState<State>({ phase: "idle" });
 
   async function start(file: File) {
-    if (!file.type.startsWith("video/")) return setState({ phase: "error", message: "Choose a video file (MP4 works best)." });
+    if (!file.type.startsWith("video/"))
+      return setState({ phase: "error", message: "Choose a video file (MP4 works best)." });
     const {
       data: { session },
     } = await createClient().auth.getSession();
@@ -50,10 +62,17 @@ export function VideoUpload({ courseId, lessonId, hasVideo }: { courseId: string
         const tooLarge = /413|exceeded|too large/i.test(String(error));
         setState({
           phase: "error",
-          message: tooLarge ? "This file is larger than the storage plan allows." : "The upload failed. Check your connection and try again.",
+          message: tooLarge
+            ? "This file is larger than the storage plan allows."
+            : "The upload failed. Check your connection and try again.",
         });
       },
-      onProgress: (sent, total) => setState((s) => ({ phase: "uploading", pct: Math.round((sent / total) * 100), paused: s.phase === "uploading" && s.paused })),
+      onProgress: (sent, total) =>
+        setState((s) => ({
+          phase: "uploading",
+          pct: Math.round((sent / total) * 100),
+          paused: s.phase === "uploading" && s.paused,
+        })),
       onSuccess: async () => {
         setState({ phase: "saving" });
         try {
@@ -90,7 +109,14 @@ export function VideoUpload({ courseId, lessonId, hasVideo }: { courseId: string
       />
       {state.phase === "uploading" ? (
         <div className="flex items-center gap-3">
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={state.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
+          <div
+            className="h-1 flex-1 overflow-hidden rounded-full bg-line"
+            role="progressbar"
+            aria-valuenow={state.pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Upload progress"
+          >
             <div className="h-full bg-signal transition-[width]" style={{ width: `${state.pct}%` }} />
           </div>
           <span className="label w-9 text-right tabular-nums">{state.pct}%</span>
@@ -99,7 +125,12 @@ export function VideoUpload({ courseId, lessonId, hasVideo }: { courseId: string
           </button>
         </div>
       ) : (
-        <button type="button" className={btnTag} disabled={state.phase === "saving"} onClick={() => input.current?.click()}>
+        <button
+          type="button"
+          className={btnTag}
+          disabled={state.phase === "saving"}
+          onClick={() => input.current?.click()}
+        >
           {state.phase === "saving" ? "Finishing…" : hasVideo ? "Replace video" : "Upload video"}
         </button>
       )}
